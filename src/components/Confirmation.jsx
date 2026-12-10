@@ -1,6 +1,7 @@
+import { BOOKING_MODE_LABELS, VISIT_REASONS } from '../lib/config'
 import { formatDayLabel, dualTimeLabel } from '../lib/time'
 
-export default function Confirmation({ day, slot, meetingType, localZone, onBookAnother }) {
+export default function Confirmation({ day, slot, meetingType, mode, visitReason, localZone, onBookAnother }) {
   return (
     <div className="confirmation">
       <div className="confirmation-icon" aria-hidden="true">✓</div>
@@ -22,6 +23,16 @@ export default function Confirmation({ day, slot, meetingType, localZone, onBook
           <span className="summary-label">Duration</span>
           <span>{slot.durationMin} minutes</span>
         </div>
+        <div className="summary-row">
+          <span className="summary-label">Meeting format</span>
+          <span>{BOOKING_MODE_LABELS[mode]}</span>
+        </div>
+        {visitReason && (
+          <div className="summary-row">
+            <span className="summary-label">Reason for visit</span>
+            <span>{VISIT_REASONS[visitReason]}</span>
+          </div>
+        )}
         <div className="summary-row">
           <span className="summary-label">Meeting type</span>
           <span>{meetingType}</span>

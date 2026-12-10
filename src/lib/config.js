@@ -50,12 +50,32 @@ export const FIELDS = {
     phone: 'Phone', // flduPE1kyhAPfjqTr
     dateTime: 'Date & Time', // fld3ZWw07FlWQz6xj
     duration: 'Duration (min)', // fldT7aeHeWXrno7ya
+    mode: 'Mode',
+    visitReason: 'Motif',
     meetingType: 'Meeting Type', // fldrAHy70gOEIVmH5
     status: 'Booking Status', // fldZHQnFb6uOQ3pNg
     linkedProspect: 'Linked Prospect', // fldhR4N2XROZGK7Ha
     meetingLink: 'Meeting Link', // fldQKPTf88j2oaQW2
     notes: 'Notes', // fldUHN2ZyV4xKUihD
   },
+}
+
+export const BOOKING_MODES = {
+  online: 'Online',
+  inPerson: 'En présence',
+}
+
+export const BOOKING_MODE_LABELS = {
+  [BOOKING_MODES.online]: 'Online',
+  [BOOKING_MODES.inPerson]: 'In person at the Tunis office',
+}
+
+export const VISIT_REASONS = {
+  'Paiement': 'Payment',
+  'Dépôt dossier': 'Submit documents',
+  'Follow up': 'Follow-up',
+  "Demande d'information": 'Request information',
+  'Autre': 'Other',
 }
 
 export const MEETING_TYPES = [

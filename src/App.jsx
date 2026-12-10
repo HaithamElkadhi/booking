@@ -24,7 +24,7 @@ export default function App() {
 
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
-  const [confirmedMeetingType, setConfirmedMeetingType] = useState('')
+  const [confirmedDetails, setConfirmedDetails] = useState(null)
 
   const localZone = useMemo(() => detectLocalZone(), [])
 
@@ -90,7 +90,7 @@ export default function App() {
         bookingNameLabel,
         ...formData,
       })
-      setConfirmedMeetingType(formData.meetingType)
+      setConfirmedDetails({ meetingType: formData.meetingType, mode: formData.mode, visitReason: formData.visitReason })
       setStep(4)
     } catch (err) {
       if (err.code === 'SLOT_TAKEN') {
@@ -176,7 +176,7 @@ export default function App() {
               <Confirmation
                 day={selectedDay}
                 slot={selectedSlot}
-                meetingType={confirmedMeetingType}
+                {...confirmedDetails}
                 localZone={localZone}
                 onBookAnother={handleBookAnother}
               />

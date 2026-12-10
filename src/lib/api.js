@@ -4,6 +4,7 @@ import {
   TABLES,
   FIELDS,
   BOOKING_STATUS,
+  BOOKING_MODES,
   PROSPECT_SITUATION_LEAD,
 } from './config'
 import { listAllRecords, createRecord, escapeFormulaString } from './airtableClient'
@@ -75,7 +76,7 @@ export async function createProspect({ studentName, email, phone }) {
 // Full submit flow per spec section 3.2, steps 2-4: re-check the slot is
 // still free, match/create the Prospect, then create the Booking record.
 // Throws with a user-facing message if the slot was taken in the meantime.
-export async function submitBooking({ slot, studentName, email, phone, meetingType, notes, bookingNameLabel }) {
+export async function submitBooking({ slot, studentName, email, phone, meetingType, mode, visitReason, notes, bookingNameLabel }) {
   const stillOpen = await isSlotStillOpen(slot.startDT.toISO())
   if (!stillOpen) {
     const err = new Error('That slot was just booked by someone else. Please pick another time.')
@@ -96,6 +97,8 @@ export async function submitBooking({ slot, studentName, email, phone, meetingTy
     bookingNameLabel,
     durationMin: slot.durationMin,
     meetingType,
+    mode,
+    visitReason,
     notes,
     prospectId: prospect.id,
   })
@@ -109,6 +112,8 @@ export async function createBooking({
   bookingNameLabel,
   durationMin,
   meetingType,
+  mode = BOOKING_MODES.online,
+  visitReason,
   notes,
   prospectId,
 }) {
@@ -124,6 +129,8 @@ export async function createBooking({
       [f.dateTime]: dateTimeISO,
       [f.duration]: durationMin,
       [f.meetingType]: meetingType,
+      [f.mode]: mode,
+      ...(mode === BOOKING_MODES.inPerson && visitReason ? { [f.visitReason]: visitReason } : {}),
       [f.status]: BOOKING_STATUS.scheduled,
       [f.linkedProspect]: [prospectId],
       [f.notes]: notes || '',
