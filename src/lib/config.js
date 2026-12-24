@@ -8,6 +8,10 @@ export const TIMEZONE = 'Europe/Rome'
 // How many days ahead (inclusive of today) are open for booking.
 export const BOOKING_WINDOW_DAYS = 14
 
+// Length assumed for bookings with no "Duration (min)", such as those created
+// from the internal dashboard.
+export const DEFAULT_BOOKING_MINUTES = 15
+
 export const AVAILABILITY_BASE_ID = 'appVHjUwJBU3wGrOW' // JXP-CONFIG-APP
 export const MAIN_BASE_ID = 'appkqvTuc8F0AhWPp' // main Jeexpert base
 

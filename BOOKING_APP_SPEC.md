@@ -121,15 +121,16 @@ Relevant fields for this app:
       overlaps `[Blocked Start Time, Blocked End Time)`.
    d. For each remaining Availability Rule row, generate slots of `Slot Duration (min)`
       length from `Start Time` to `End Time` (exclusive of end).
-   e. Remove any slot whose start time exactly matches an existing Scheduled booking's
-      `Date & Time`.
+   e. Remove any slot that overlaps an existing Scheduled booking (`Date & Time` +
+      `Duration (min)`, 15 minutes when empty), whatever its `Mode`: online and
+      in-person appointments share one agenda, one appointment at a time.
 5. Never generate slots in the past (compare against current time in Europe/Rome).
 
 ### 3.2 Booking flow
 
 1. Student selects a slot + fills form: Student Name, Email, Phone, Meeting Type, Notes/topic.
 2. **Re-check step (race condition mitigation):** immediately before writing, re-fetch
-   Scheduled bookings for that exact `Date & Time`. If already taken, show an error and
+   Scheduled bookings and check that none overlaps the slot. If already taken, show an error and
    ask the student to pick another slot — do not silently overwrite.
 3. **Prospect matching:** search Prospects table by Email (exact match, case-insensitive).
    - Match found → use that record's ID for `Linked Prospect`.
