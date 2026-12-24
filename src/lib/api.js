@@ -8,6 +8,7 @@ import {
   PROSPECT_SITUATION_LEAD,
 } from './config'
 import { listAllRecords, createRecord, escapeFormulaString } from './airtableClient'
+import { isSlotTaken } from './availability'
 
 export async function fetchActiveAvailabilityRules() {
   const f = FIELDS.availabilityRules
@@ -31,16 +32,10 @@ export async function fetchScheduledBookings() {
   })
 }
 
-// Narrow, fresh check used immediately before writing a new booking, to
-// mitigate a race where two students grab the same slot at once.
-export async function isSlotStillOpen(slotStartISO) {
-  const f = FIELDS.booking
-  const formula = `AND({${f.status}}='${BOOKING_STATUS.scheduled}', IS_SAME({${f.dateTime}}, '${slotStartISO}', 'minute'))`
-  const records = await listAllRecords(MAIN_BASE_ID, TABLES.booking, {
-    filterByFormula: formula,
-    maxRecords: 1,
-  })
-  return records.length === 0
+// Fresh check used immediately before writing a new booking, to mitigate a
+// race where two students grab the same slot at once.
+export async function isSlotStillOpen(slot) {
+  return !isSlotTaken(slot, await fetchScheduledBookings())
 }
 
 export async function findProspectByEmail(email) {
@@ -77,7 +72,7 @@ export async function createProspect({ studentName, email, phone }) {
 // still free, match/create the Prospect, then create the Booking record.
 // Throws with a user-facing message if the slot was taken in the meantime.
 export async function submitBooking({ slot, studentName, email, phone, meetingType, mode, visitReason, notes, bookingNameLabel }) {
-  const stillOpen = await isSlotStillOpen(slot.startDT.toISO())
+  const stillOpen = await isSlotStillOpen(slot)
   if (!stillOpen) {
     const err = new Error('That slot was just booked by someone else. Please pick another time.')
     err.code = 'SLOT_TAKEN'

@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon'
-import { TIMEZONE, FIELDS, BOOKING_WINDOW_DAYS } from './config'
+import { TIMEZONE, FIELDS, BOOKING_WINDOW_DAYS, DEFAULT_BOOKING_MINUTES } from './config'
 import { nowInRome, parseHM } from './time'
 
 // The BOOKING_WINDOW_DAYS calendar days starting today (Europe/Rome), as
@@ -51,19 +51,31 @@ function overlapsAnyInterval(slotStart, slotEnd, intervals) {
   return intervals.some(({ start, end }) => slotStart < end && slotEnd > start)
 }
 
+// [start, end) intervals already occupied by Scheduled bookings. The agenda
+// holds one appointment at a time, so the booking's mode (online / in person)
+// is deliberately ignored.
+export function bookedIntervals(scheduledBookings) {
+  const f = FIELDS.booking
+  return scheduledBookings
+    .filter((record) => record.fields[f.dateTime])
+    .map((record) => {
+      const start = DateTime.fromISO(record.fields[f.dateTime], { zone: TIMEZONE })
+      const minutes = Number(record.fields[f.duration]) || DEFAULT_BOOKING_MINUTES
+      return { start, end: start.plus({ minutes }) }
+    })
+}
+
+export function isSlotTaken(slot, scheduledBookings) {
+  return overlapsAnyInterval(slot.startDT, slot.endDT, bookedIntervals(scheduledBookings))
+}
+
 // Builds a Map<'yyyy-LL-dd', Array<{ startDT, endDT, durationMin, ruleId }>>
 // of bookable slots for the given dates, per spec section 3.1.
 export function computeAvailableSlots({ dates, rules, blocks, scheduledBookings }) {
   const rf = FIELDS.availabilityRules
-  const bf = FIELDS.booking
   const now = nowInRome()
 
-  const takenStarts = new Set(
-    scheduledBookings
-      .map((record) => record.fields[bf.dateTime])
-      .filter(Boolean)
-      .map((iso) => DateTime.fromISO(iso, { zone: TIMEZONE }).toMillis())
-  )
+  const booked = bookedIntervals(scheduledBookings)
 
   const activeRules = rules.filter((record) => record.fields[rf.active])
 
@@ -97,7 +109,7 @@ export function computeAvailableSlots({ dates, rules, blocks, scheduledBookings 
 
         const isPast = slotStart < now
         const isBlocked = overlapsAnyInterval(slotStart, slotEnd, partialBlocks)
-        const isTaken = takenStarts.has(slotStart.toMillis())
+        const isTaken = overlapsAnyInterval(slotStart, slotEnd, booked)
 
         if (!isPast && !isBlocked && !isTaken) {
           slots.push({
